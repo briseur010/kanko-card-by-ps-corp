@@ -3,66 +3,625 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Carte Virtuelle - Jonas Kankolongo | PS-Corp</title>
-    
-    <link rel="stylesheet" href="style.css"> <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    
-    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <title>kankolongo Card by PS Corp</title>
+    <style>
+        .dark-theme {
+            --bg-page: #0a0a0c;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border-subtle: rgba(255, 255, 255, 0.07);
+            --border-hover: rgba(255, 255, 255, 0.18);
+            --text-primary: #f5f5f7;
+            --text-secondary: #9ea1a8;
+            --phone-bg: linear-gradient(180deg, #121215 0%, #08080a 100%);
+            --avatar-bg: #ffffff;
+            --avatar-text: #0a0a0c;
+            --toggle-bg: rgba(255, 255, 255, 0.08);
+            --toggle-color: #ffffff;
+            --bg-icon: rgba(255, 255, 255, 0.05);
+            --accent-glow: rgba(255, 255, 255, 0.02);
+        }
+
+        .light-theme {
+            --bg-page: #f0f2f5;
+            --bg-card: rgba(0, 0, 0, 0.02);
+            --border-subtle: rgba(0, 0, 0, 0.08);
+            --border-hover: rgba(0, 0, 0, 0.22);
+            --text-primary: #1c1c1e;
+            --text-secondary: #6e7178;
+            --phone-bg: linear-gradient(180deg, #ffffff 0%, #f4f5f8 100%);
+            --avatar-bg: #1c1c1e;
+            --avatar-text: #ffffff;
+            --toggle-bg: rgba(0, 0, 0, 0.06);
+            --toggle-color: #1c1c1e;
+            --bg-icon: rgba(0, 0, 0, 0.04);
+            --accent-glow: rgba(0, 0, 0, 0.01);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background 0.25s cubic-bezier(0.4, 0, 0.2, 1), 
+                        border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), 
+                        color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background: var(--bg-page);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+            color: var(--text-primary);
+        }
+
+        .phone-container {
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            background: var(--phone-bg);
+            border-radius: 32px;
+            padding: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: var(--toggle-bg);
+            color: var(--toggle-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-toggle svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .badge-premium {
+            background: var(--text-primary);
+            color: var(--avatar-text);
+            font-size: 9px;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 100px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.8px;
+        }
+
+        .icon-star {
+            width: 10px;
+            height: 10px;
+        }
+
+        /* FIX DE L'IMAGE DES PROFILES */
+        .user-photo-container {
+            position: relative;
+            width: 96px;
+            height: 96px;
+            min-width: 96px;
+            min-height: 96px;
+            border-radius: 50%;
+            padding: 3px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.2);
+            z-index: 2;
+        }
+
+        .user-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .company-info h1 {
+            color: var(--text-primary);
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .company-info h1 span {
+            font-weight: 300;
+            color: var(--text-secondary);
+        }
+
+        .company-tagline {
+            color: var(--text-secondary);
+            font-size: 11px;
+            margin-top: 2px;
+            letter-spacing: 0.2px;
+        }
+
+        .profile-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 18px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .profile-avatar {
+            width: 58px;
+            height: 58px;
+            background: var(--avatar-bg);
+            color: var(--avatar-text);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 19px;
+            letter-spacing: -0.5px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .profile-name {
+            color: var(--text-primary);
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .profile-role {
+            color: var(--text-secondary);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-briefcase {
+            width: 13px;
+            height: 13px;
+            color: var(--text-secondary);
+        }
+
+        .section-title {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 4px;
+        }
+
+        .links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .link-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .icon-wrapper {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--bg-icon);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 14px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .icon-wrapper svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .link-content {
+            flex-grow: 1;
+        }
+
+        .link-label {
+            color: var(--text-secondary);
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .link-value {
+            color: var(--text-primary);
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+
+        .arrow-right {
+            color: var(--text-secondary);
+            font-size: 11px;
+            opacity: 0.35;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        /* Téléphone */
+        .link-item.hover-phone:hover, .link-item.hover-phone:active {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+        }
+        .link-item.hover-phone:hover .icon-wrapper {
+            background: #19f627;
+            color: #111111;
+        }
+        .link-item.hover-phone:hover .arrow-right { opacity: 1; transform: translateX(3px); }
+
+        /* Gmail - GESTION BLANC INITIAL ET COLORÉ AU HOVER */
+        .icon-gmail-svg {
+            filter: brightness(0) invert(1);
+            transition: filter 0.25s ease;
+        }
+
+        .link-item.hover-email:hover, .link-item.hover-email:active {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .link-item.hover-email:hover .icon-gmail-svg {
+            filter: none; /* Restitue les couleurs originelles au survol */
+        }
+
+        .link-item.hover-email:hover .arrow-right { opacity: 1; transform: translateX(3px); }
+
+        /* WeChat */
+        .link-item.hover-wechat:hover, .link-item.hover-wechat:active {
+            background: rgba(7, 193, 96, 0.1);
+            border-color: #07c160;
+            transform: translateY(-2px);
+        }
+        .link-item.hover-wechat:hover .icon-wrapper {
+            background: #07c160;
+            color: #ffffff;
+        }
+        .link-item.hover-wechat:hover .arrow-right { color: #07c160; opacity: 1; transform: translateX(3px); }
+
+        /* WhatsApp */
+        .link-item.hover-whatsapp:hover, .link-item.hover-whatsapp:active {
+            background: rgba(37, 211, 102, 0.1);
+            border-color: #25d366;
+            transform: translateY(-2px);
+        }
+        .link-item.hover-whatsapp:hover .icon-wrapper {
+            background: #25d366;
+            color: #ffffff;
+        }
+        .link-item.hover-whatsapp:hover .arrow-right { color: #25d366; opacity: 1; transform: translateX(3px); }
+
+        /* Bouton Enregistrer vCard */
+        .link-item.hover-save {
+            border-style: dashed;
+        }
+        .link-item.hover-save:hover, .link-item.hover-save:active {
+            background: rgba(138, 43, 226, 0.1);
+            border-color: #8a2be2;
+            border-style: solid;
+            transform: translateY(-2px);
+        }
+        .link-item.hover-save:hover .icon-wrapper {
+            background: #8a2be2;
+            color: #ffffff;
+        }
+        .link-item.hover-save:hover .arrow-right { color: #8a2be2; opacity: 1; transform: translateX(3px); }
+
+        /* PIED DE PAGE : BOUTON PARTAGE */
+        .footer-buttons {
+            margin-top: 4px;
+        }
+
+        .btn-share {
+            width: 100%;
+            padding: 14px;
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--text-primary);
+            color: var(--avatar-text);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-share:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-share:active {
+            transform: translateY(0);
+        }
+    </style>
 </head>
-<body>
+<body class="dark-theme">
 
-    <main class="container">
-        <article class="profile-card">
+    <div class="phone-container">
+        
+        <!-- Bouton Changement Thème Rapide -->
+        <button class="theme-toggle" id="themeToggleBtn" aria-label="Changer le thème">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-12.37c-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.39.39-1.03 0-1.41zm-12.37 12.37c-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.39.39-1.03 0-1.41z"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                <path d="M12.3 22h-.1c-5.5 0-10-4.5-10-10 0-4.8 3.5-8.9 8.3-9.7.7-.1 1.3.4 1.4 1.1.1.7-.4 1.3-1.1 1.4-3.5.6-6 3.6-6 7.2 0 4.1 3.4 7.5 7.5 7.5 3.6 0 6.6-2.5 7.2-6 .1-.7.8-1.2 1.5-1.1.7.1 1.2.8 1.1 1.5-.8 4.8-4.9 8.3-9.7 8.3z"/>
+            </svg>
+        </button>
+
+        <header class="header">
+            <div class="badge-premium">
+                <svg class="icon-star" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                </svg>
+                Carte Premium
+            </div>
             
-            <div class="banner">
-                <div class="profile-photo-container">
-                    <img src="kanko.jpg" alt="Jonas Kankolongo" class="profile-photo">
-                </div>
+            <div class="user-photo-container">
+                <img src="kanko.jpg" alt="KANKOLONGO TSHIMANGA" class="user-photo" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Kankolongo+Tshimanga&background=random&size=200';">
             </div>
-
-            <div class="card-body" style="padding-top: 80px;">
-                <h1 class="name">Jonas Kankolongo</h1>
-                <p class="title">LIBÉRAL</p>
-                <p class="title2">CEO LPB</p>
-                
-                <h2 class="section-title">Mes Contacts</h2>
-                
-                <div class="social-links-container">
-                    <a href="https://wa.me/+243853423350" class="social-link whatsapp" target="_blank">
-                        <div class="icon"><ion-icon name="logo-whatsapp"></ion-icon></div>
-                        <span>WhatsApp</span>
-                    </a>
-
-                    <a href="mailto:jonaskankolongo@gmail.com" class="social-link email">
-                        <div class="icon"><ion-icon name="mail-outline"></ion-icon></div>
-                        <span>E-mail </span>
-                    </a>
-                    
-                    <a href="weixin://dl/chat?+243853423350" class="social-link wechat">
-                        <div class="icon"><ion-icon name="chatbubbles-outline"></ion-icon></div>
-                        <span>WeChat</span>
-                    </a>
-                </div>
-
-                <h2 class="section-title2">Localisation</h2>
-                <div class="address-section">
-                    <p>
-                        <ion-icon name="location-outline"></ion-icon>
-                        Av. Kasaï, C/Lubumbashi
-                    </p>
-                </div>
-
-                <a href="#" class="social-link" style="background: #333; color: white; margin: 20px var(--spacing-md); border: none;">
-                    ENREGISTRER LE CONTACT
-                </a>
-
-                
+            
+            <div class="company-info">
+                <h1 id="nomEntreprise">LPB</h1>
+                <p class="company-tagline" id="taglineEntreprise">Etablissement LPB</p>
             </div>
-        </article>
-    </main>
+        </header>
 
+        <section class="profile-card">
+            <div class="profile-avatar" id="avatarContainer"></div>
+            <h2 class="profile-name" id="nomEmploye">Chargement...</h2>
+            <div class="profile-role">
+                <svg class="icon-briefcase" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/>
+                </svg>
+                <span id="posteEmploye">Chargement...</span>
+            </div>
+        </section>
+
+        <div class="section-title">Carte de visite</div>
+
+        <nav class="links-list">
+            
+            <!-- Téléphone -->
+            <a href="#" class="link-item hover-phone" id="btnTelephone">
+                <div class="icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                </div>
+                <div class="link-content">
+                    <div class="link-label">Téléphone</div>
+                    <div class="link-value" id="txtTelephone">...</div>
+                </div>
+                <div class="arrow-right">➔</div>
+            </a>
+
+            <a href="#" class="link-item hover-email" id="btnEmail">
+                <div class="icon-wrapper">
+                    <svg class="icon-gmail-svg" viewBox="0 0 24 24" width="100%" height="100%">
+                        <path d="M4 20H6V9.5L2 6.5V18C2 19.1 2.9 20 4 20Z" fill="#4285F4" />
+                        <path d="M20 20H18V9.5L22 6.5V18C22 19.1 21.1 20 20 20Z" fill="#34A853" />
+                        <path d="M18 9.5V4H20C21.1 4 22 4.9 22 6V6.5L18 9.5Z" fill="#FBBC05" />
+                        <path d="M12 14L18 9.5V4H16.5L12 7.5L7.5 4H6V9.5L12 14Z" fill="#EA4335" />
+                        <path d="M2 6.5L6 9.5V4H5.5L2 6.5Z" fill="#C5221F" />
+                    </svg>
+                </div>
+                <div class="link-content">
+                    <div class="link-label">Email</div>
+                    <div class="link-value" id="txtEmail">...</div>
+                </div>
+                <div class="arrow-right">➔</div>
+            </a>
+
+            <!-- WeChat -->
+            <a href="#" target="_blank" class="link-item hover-wechat" id="btnWeChat">
+                <div class="icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.294.295a.3.3 0 0 0 .166-.051l1.902-1.104a.63.63 0 0 1 .536-.058c.957.275 1.98.43 3.016.43.342 0 .68-.018 1.015-.045-.224-.664-.347-1.367-.347-2.096 0-3.864 3.582-7 8.001-7 .367 0 .727.025 1.08.073C17.29 5.378 13.376 2.188 8.691 2.188zm-2.58 4.234c.576 0 1.043.467 1.043 1.043 0 .576-.467 1.043-1.043 1.043-.576 0-1.043-.467-1.043-1.043 0-.576.467-1.043 1.043-1.043zm5.161 0c.576 0 1.043.467 1.043 1.043 0 .576-.467 1.043-1.043 1.043-.576 0-1.043-.467-1.043-1.043 0-.576.467-1.043 1.043-1.043zm4.537 4.398c-3.864 0-7 2.686-7 6 0 3.314 3.136 6 7 6 .805 0 1.583-.119 2.316-.337a.5.5 0 0 1 .425.046l1.487.864a.238.238 0 0 0 .13.04c.13 0 .235-.105.235-.235 0-.057-.023-.113-.038-.168l-.305-1.157a.47.47 0 0 1 .17-.522C23.08 19.98 24 18.397 24 16.62c0-3.314-3.136-6-7-6zm-2.333 3.478c.461 0 .835.374.835.835 0 .461-.374.835-.835.835-.461 0-.835-.374-.835-.835 0-.461.374-.835.835-.835zm4.667 0c.461 0 .835.374.835.835 0 .461-.374.835-.835.835-.461 0-.835-.374-.835-.835 0-.461.374-.835.835-.835z"/></svg>
+                </div>
+                <div class="link-content">
+                    <div class="link-label">WeChat</div>
+                    <div class="link-value" id="txtWeChat">...</div>
+                </div>
+                <div class="arrow-right">➔</div>
+            </a>
+
+            <!-- WhatsApp -->
+            <a href="#" target="_blank" class="link-item hover-whatsapp" id="btnWhatsappLink">
+                <div class="icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.513 2.262 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.413 9.863-9.843.001-2.63-1.023-5.101-2.884-6.965C16.566 1.933 14.095 1.01 11.472 1.01c-5.442 0-9.866 4.415-9.87 9.845-.001 1.77.46 3.497 1.334 5.025l-.995 3.638 3.71-.973zm13.114-6.306c-.303-.151-1.793-.883-2.073-.984-.279-.102-.483-.152-.686.152-.204.304-.787.984-.965 1.186-.177.202-.355.228-.658.077-.303-.152-1.28-.472-2.438-1.503-.9-.802-1.507-1.793-1.684-2.097-.177-.302-.018-.467.133-.617.136-.134.303-.354.455-.531.152-.177.202-.303.303-.506.102-.203.051-.38-.025-.531-.076-.152-.686-1.654-.939-2.261-.247-.594-.499-.514-.686-.524-.177-.008-.38-.01-.583-.01-.203 0-.533.076-.813.38-.28.304-1.067 1.039-1.067 2.535s1.092 2.94 1.244 3.143c.152.203 2.15 3.284 5.21 4.602.727.314 1.295.5 1.738.641.73.232 1.393.197 1.918.12.584-.085 1.793-.733 2.047-1.443.254-.71.254-1.317.177-1.443-.077-.126-.28-.203-.584-.354z"/></svg>
+                </div>
+                <div class="link-content">
+                    <div class="link-label">WhatsApp</div>
+                    <div class="link-value" id="txtWhatsApp">...</div>
+                </div>
+                <div class="arrow-right">➔</div>
+            </a>
+
+            <!-- Enregistrer Contact -->
+            <button class="link-item save-contact hover-save" id="btnEnregistrer">
+                <div class="icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2v9.67z"/></svg>
+                </div>
+                <div class="link-content">
+                    <div class="link-label">Enregistrer</div>
+                    <div class="link-value">Ajouter aux contacts</div>
+                </div>
+                <div class="arrow-right">➔</div>
+            </button>
+
+        </nav>
+
+        <footer class="footer-buttons">
+            <button class="btn btn-share" id="btnActionPartager">
+                Partager la carte
+            </button>
+        </footer>
+
+    </div>
+
+    <script>
+        const donnéesCarte = {
+            prenom: "Kankolongo Tshimanga",
+            nom: "KANKO",
+            poste: "CEO",
+            entreprise: "LPB",
+            tagline: "Etablissement LPB",
+            telephone: "+243853423350",
+            telephoneFormate: "+243 853 423 350",
+            email: "jonaskankolongo@gmail.com",
+            wechat: "+243853423350"
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // Injections des données dans l'interface
+            document.getElementById("nomEntreprise").innerHTML = `<span>${donnéesCarte.entreprise.split(' ')[0]}</span> ${donnéesCarte.entreprise.split(' ').slice(1).join(' ')}`;
+            document.getElementById("taglineEntreprise").textContent = donnéesCarte.tagline;
+            document.getElementById("nomEmploye").textContent = `${donnéesCarte.prenom} ${donnéesCarte.nom}`;
+            document.getElementById("posteEmploye").textContent = donnéesCarte.poste;
+            
+            // Liaisons d'actions rapides
+            document.getElementById("btnTelephone").href = `tel:${donnéesCarte.telephone}`;
+            document.getElementById("txtTelephone").textContent = donnéesCarte.telephoneFormate;
+
+            document.getElementById("btnEmail").href = `mailto:${donnéesCarte.email}`;
+            document.getElementById("txtEmail").textContent = donnéesCarte.email;
+
+            document.getElementById("btnWeChat").href = `weixin://dl/chat?${donnéesCarte.wechat}`;
+            document.getElementById("txtWeChat").textContent = donnéesCarte.wechat;
+
+            document.getElementById("btnWhatsappLink").href = `https://wa.me/${donnéesCarte.telephone.replace('+', '')}`;
+            document.getElementById("txtWhatsApp").textContent = donnéesCarte.telephoneFormate;
+
+            const avatarContainer = document.getElementById("avatarContainer");
+            const initiales = (donnéesCarte.prenom.charAt(0) + donnéesCarte.nom.charAt(0)).toUpperCase();
+            avatarContainer.textContent = initiales;
+
+            // Téléchargement du contact en un clic (VCard)
+            const btnEnregistrer = document.getElementById("btnEnregistrer");
+            btnEnregistrer.addEventListener("click", () => {
+                const vcard = `BEGIN:VCARD\n` +
+                              `VERSION:3.0\n` +
+                              `N:${donnéesCarte.nom};${donnéesCarte.prenom};;;\n` +
+                              `FN:${donnéesCarte.prenom} ${donnéesCarte.nom}\n` +
+                              `ORG:${donnéesCarte.entreprise}\n` +
+                              `TITLE:${donnéesCarte.poste}\n` +
+                              `TEL;TYPE=CELL:${donnéesCarte.telephone}\n` +
+                              `EMAIL;TYPE=PREF,INTERNET:${donnéesCarte.email}\n` +
+                              `X-WECHAT:${donnéesCarte.wechat}\n` +
+                              `END:VCARD`;
+
+                const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `${donnéesCarte.prenom.replace(/\s+/g, '_')}_${donnéesCarte.nom}.vcf`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+
+            // Bouton de partage natif
+            const btnPartager = document.getElementById("btnActionPartager");
+            btnPartager.addEventListener("click", async () => {
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: `Carte de ${donnéesCarte.prenom} ${donnéesCarte.nom}`,
+                            text: `Enregistrez le contact de ${donnéesCarte.prenom} ${donnéesCarte.nom} (${donnéesCarte.poste})`,
+                            url: window.location.href
+                        });
+                    } catch (err) {
+                        console.log("Partage annulé.");
+                    }
+                } else {
+                    navigator.clipboard.writeText(window.location.href);
+                    alert("Lien de la carte copié dans le presse-papier !");
+                }
+            });
+
+            // Bascule de thème Claire / Sombre
+            const themeToggleBtn = document.getElementById("themeToggleBtn");
+            const body = document.body;
+            const iconSun = themeToggleBtn.querySelector(".icon-sun");
+            const iconMoon = themeToggleBtn.querySelector(".icon-moon");
+
+            themeToggleBtn.addEventListener("click", () => {
+                if (body.classList.contains("dark-theme")) {
+                    body.classList.replace("dark-theme", "light-theme");
+                    iconSun.style.display = "none";
+                    iconMoon.style.display = "block";
+                } else {
+                    body.classList.replace("light-theme", "dark-theme");
+                    iconSun.style.display = "block";
+                    iconMoon.style.display = "none";
+                }
+            });
+        });
+    </script>
 </body>
 </html>
